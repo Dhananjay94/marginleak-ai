@@ -3,15 +3,15 @@
 ## What is and is not verified
 | Item | Status |
 |---|---|
-| Maestro Automate Flow created in a UiPath tenant | **Not done** — no tenant access from the authoring environment |
-| Flow saved / deployed / debugged in Maestro | **Not done** |
-| Node types, `$vars` syntax, Quick Form outcome model, Agent schema | **Unverified** (assumed from spec; see BUILD_GUIDE Step 0) |
-| Script logic (JS, mocked `$vars`) for TC01–TC06 + post-review scripts | **Verified offline**: `node tests/run-tests.js` → 28 passed, 0 failed |
-| AI agent behaviour, Quick Form, three review outcomes in Maestro | **Not run** |
+| Maestro **Automate** project created with `uip maestro flow init --automate` | **Done** (local project under `maestro/`) |
+| `flow check` / `compile` / `validate` | **Done** — 0 errors, 0 warnings, `Valid` (13 nodes, 12 edges; topology matches spec §2) |
+| Script + Decision logic extracted from the compiled `.flow`, run offline for TC01–TC06 and post-review scripts | **Done** — `node tests/run-tests.js`: 28 passed, 0 failed |
+| Uploaded to Studio Web / debugged in the tenant | **Not done** — no interactive `uip login` available to the authoring session |
+| Agent behaviour (model `gpt-5.4` availability), Quick Form task, three review outcomes in Maestro | **Not run** |
 
-Offline results prove the calculation and routing logic only. They are not Maestro execution traces.
+Offline results prove calculation and routing logic only. They are not Maestro execution traces.
 
-## Offline results (Node, `node tests/run-tests.js`)
+## Offline results (`node tests/run-tests.js`, scripts taken from the compiled .flow)
 | Case | Expected | Result |
 |---|---|---|
 | TC01 correct billing | ₹0, clean, False branch | PASS (expected = billed = ₹25,000) |

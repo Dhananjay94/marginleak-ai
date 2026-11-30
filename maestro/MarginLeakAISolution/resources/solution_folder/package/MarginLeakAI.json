@@ -1,0 +1,22 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "MarginLeakAI",
+    "kind": "package",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "ad1c2fbc-8bf9-44fd-a26f-071c24ec4d67",
+    "dependencies": [],
+    "runtimeDependencies": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "name": "MarginLeakAI"
+    },
+    "locks": [],
+    "key": "c86f559d-57c0-4320-9879-b19e1717f2d7",
+    "files": []
+  }
+}

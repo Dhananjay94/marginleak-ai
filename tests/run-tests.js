@@ -1,9 +1,14 @@
-// Offline verification of the Maestro Script-node logic (NOT a replacement for the Flow).
-// Runs the exact script bodies from flow/scripts/ with a mocked $vars, and writes the
-// TC payloads to tests/payloads/ so they can be pasted into the Manual Trigger.
+// Offline verification of the Maestro Script/Decision logic (NOT a replacement for running the Flow).
+// Extracts the script bodies and the Decision expression from the COMPILED .flow (what ships)
+// and runs them with a mocked $vars. Also writes the TC payloads to tests/payloads/.
 const fs = require("fs"), path = require("path");
-const S = f => fs.readFileSync(path.join(__dirname, "..", "flow", "scripts", f), "utf8");
-const run = (file, vars) => new Function("$vars", S(file))(vars);
+const FLOW = path.join(__dirname, "..", "maestro", "MarginLeakAISolution", "MarginLeakAI", "MarginLeakAI.flow");
+const flow = JSON.parse(fs.readFileSync(FLOW, "utf8"));
+const node = id => flow.nodes.find(n => n.id === id);
+const SPEC = fs.readFileSync(path.join(__dirname, "..", "flow", "scripts", "ReconcileRevenue.spec-original.js"), "utf8");
+// "spec" = the spec's literal script (reads $vars.ManualTrigger); anything else = a node id in the compiled flow
+const body = id => id === "spec" ? SPEC : node(id).inputs.script;
+const run = (id, vars) => new Function("$vars", body(id))(vars);
 const clone = o => JSON.parse(JSON.stringify(o));
 
 const base = {
@@ -47,10 +52,11 @@ tc.X9_stringPayload = JSON.stringify(tc.TC05);
 fs.mkdirSync(path.join(__dirname, "payloads"), { recursive: true });
 for (const [k, v] of Object.entries(tc)) if (k.startsWith("TC")) fs.writeFileSync(path.join(__dirname, "payloads", k + ".json"), JSON.stringify(v, null, 2));
 
-const rec = (p, file = "ReconcileRevenue.js") => run(file, { ManualTrigger: { output: { auditPayload: p } } });
-// Decision expression exactly as in spec section 5
-const decide = r => { const $vars = { ReconcileRevenue: { output: r } };
-  return new Function("$vars", "return " + "$vars.ReconcileRevenue.output.totalPotentialLeakage > 0 || $vars.ReconcileRevenue.output.dataQualityIssues.length > 0;")($vars); };
+const rec = (p, id = "ReconcileRevenue") => id === "spec"
+  ? run("spec", { ManualTrigger: { output: { auditPayload: p } } })
+  : run(id, { start: { output: { auditPayload: p } } });
+// Decision expression read from the compiled HasLeakage node
+const decide = r => new Function("$vars", "return " + node("HasLeakage").inputs.expression + ";")({ ReconcileRevenue: { output: r } });
 
 let pass = 0, fail = 0; const rows = [];
 const check = (id, name, cond, detail) => { (cond ? pass++ : fail++); rows.push(`${cond ? "PASS" : "FAIL"}  ${id.padEnd(18)} ${name}${cond ? "" : "  -> " + detail}`); };
@@ -62,8 +68,8 @@ const expect = {
   TC04: { total: 5000, status: "LEAKAGE_FOUND", route: true, missed: 5000 },
   TC05: { total: 8500, status: "LEAKAGE_FOUND", route: true, pricing: 1000, usage: 2500, missed: 5000, exp: 25000, act: 16500, pct: 34, n: 3 },
 };
-for (const [id, e] of Object.entries(expect)) for (const file of ["ReconcileRevenue.spec-original.js", "ReconcileRevenue.js"]) {
-  const r = rec(tc[id], file), tag = id + (file.includes("original") ? " [spec]" : " [hard]");
+for (const [id, e] of Object.entries(expect)) for (const file of ["spec", "ReconcileRevenue"]) {
+  const r = rec(tc[id], file), tag = id + (file === "spec" ? " [spec]" : " [hard]");
   const ok = r.totalPotentialLeakage === e.total && r.auditStatus === e.status && decide(r) === e.route &&
     (e.pricing === undefined || r.pricingLeakage === e.pricing) && (e.usage === undefined || r.usageLeakage === e.usage) &&
     (e.missed === undefined || r.missedCharges === e.missed) && (e.exp === undefined || r.expectedRevenue === e.exp) &&
@@ -71,16 +77,16 @@ for (const [id, e] of Object.entries(expect)) for (const file of ["ReconcileReve
     (e.n === undefined || r.findingCount === e.n) && r.dataQualityIssues.length === 0;
   check(tag, `total=${r.totalPotentialLeakage} status=${r.auditStatus} -> ${decide(r) ? "investigate" : "clean"}`, ok, JSON.stringify(r.dataQualityIssues));
 }
-for (const id of ["TC06a", "TC06b"]) for (const file of ["ReconcileRevenue.spec-original.js", "ReconcileRevenue.js"]) {
+for (const id of ["TC06a", "TC06b"]) for (const file of ["spec", "ReconcileRevenue"]) {
   const r = rec(tc[id], file);
-  check(id + (file.includes("original") ? " [spec]" : " [hard]"), `status=${r.auditStatus} route=${decide(r)} issues=${r.dataQualityIssues.length}`,
+  check(id + (file === "spec" ? " [spec]" : " [hard]"), `status=${r.auditStatus} route=${decide(r)} issues=${r.dataQualityIssues.length}`,
     r.auditStatus === "REVIEW_REQUIRED" && decide(r) === true && r.dataQualityIssues.length > 0, "");
 }
 // Guard cases: hardened must be REVIEW_REQUIRED; report whether original would have caught it
 const guards = { X1_midPeriodRate: "full-period", X2_overbilled: "exceeds", X3_amountMismatch: "amount does not equal", X4_currency: "currency",
   X5_dupInvoice: "Duplicate invoice", X7_billedNoUsage: "no usage record", X8_dupUsage: "Duplicate usage" };
 for (const [id, needle] of Object.entries(guards)) {
-  const h = rec(tc[id]), o = rec(tc[id], "ReconcileRevenue.spec-original.js");
+  const h = rec(tc[id]), o = rec(tc[id], "spec");
   check(id, `hardened=${h.auditStatus} (spec-original=${o.auditStatus})`,
     h.auditStatus === "REVIEW_REQUIRED" && h.dataQualityIssues.some(i => i.includes(needle)) && decide(h), JSON.stringify(h.dataQualityIssues));
 }
@@ -92,7 +98,7 @@ for (const [id, needle] of Object.entries(guards)) {
 const R = rec(tc.TC05);
 const A = { executiveSummary: "summary", rootCauseAnalysis: "root", evidenceToVerify: "ev", recommendedAction: "act", customerMessageDraft: "draft", confidence: 0.8, priority: "High" };
 const vars = { ReconcileRevenue: { output: R }, InvestigateLeakage: { output: A }, FinanceReview: { output: { reviewerComment: "ok", recoveryReference: "REC-1" } } };
-const pr = run("PrepareRecoveryCase.js", vars), rj = run("RejectRecovery.js", vars), re = run("RequestEvidence.js", vars), nl = run("NoLeakageSummary.js", { ReconcileRevenue: { output: rec(tc.TC01) } });
+const pr = run("PrepareRecoveryCase", vars), rj = run("RejectRecovery", vars), re = run("RequestEvidence", vars), nl = run("NoLeakageSummary", { ReconcileRevenue: { output: rec(tc.TC01) } });
 check("PrepareRecovery", `${pr.caseStatus} ${pr.potentialLeakage}, externalBillingActionPerformed=${pr.externalBillingActionPerformed}`,
   pr.caseStatus === "APPROVED_FOR_RECOVERY" && pr.potentialLeakage === 8500 && pr.externalBillingActionPerformed === false && pr.caseId === "ML-AUD-2026-11001" && pr.breakdown.usage === 2500, JSON.stringify(pr));
 check("RejectRecovery", `${rj.caseStatus}`, rj.caseStatus === "REJECTED" && rj.reviewerComment === "ok", JSON.stringify(rj));

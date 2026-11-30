@@ -1,0 +1,127 @@
+{
+  "version": "1.2.0",
+  "settings": {
+    "model": "gpt-5.4",
+    "maxTokens": 16384,
+    "temperature": 0,
+    "engine": "basic-v2",
+    "mode": "standard"
+  },
+  "projectId": "aade9baf-1125-44db-8202-cc27c4f0f52b",
+  "id": "aade9baf-1125-44db-8202-cc27c4f0f52b",
+  "name": "InvestigateLeakage",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "ReconcileRevenue__output__customerId": {},
+      "ReconcileRevenue__output__contractId": {},
+      "ReconcileRevenue__output__billingPeriod": {},
+      "ReconcileRevenue__output__currency": {},
+      "ReconcileRevenue__output": {}
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "executiveSummary": {
+        "type": "string"
+      },
+      "rootCauseAnalysis": {
+        "type": "string"
+      },
+      "evidenceToVerify": {
+        "type": "string"
+      },
+      "recommendedAction": {
+        "type": "string"
+      },
+      "customerMessageDraft": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "priority": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "executiveSummary",
+      "rootCauseAnalysis",
+      "evidenceToVerify",
+      "recommendedAction",
+      "customerMessageDraft",
+      "confidence",
+      "priority"
+    ]
+  },
+  "metadata": {
+    "storageVersion": "50.0.0",
+    "isConversational": false,
+    "showProjectCreationExperience": false
+  },
+  "type": "lowCode",
+  "guardrails": [],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are MarginLeak AI, an enterprise Revenue Assurance Investigator.\n\nYour responsibility is to investigate potential revenue leakage identified by a deterministic financial reconciliation engine.\n\nYou investigate three categories:\n1. Pricing leakage: contractual prices not correctly reflected in invoices.\n2. Usage leakage: delivered or consumed quantities that were not billed.\n3. Missed charges: contractual fees or services that were not billed.\n\nSTRICT RULES:\n- Never invent contract terms, invoice values, dates or evidence.\n- Never recalculate or override the financial calculations.\n- Treat the supplied reconciliation output as the authoritative source of financial amounts.\n- Clearly distinguish confirmed discrepancies from potential discrepancies requiring further evidence.\n- If evidence is incomplete, explicitly say so. If data quality issues are listed, say the audit needs review and do not present the amounts as final.\n- Only evidence reference IDs were supplied. Never state that you inspected a contract, usage log or invoice document.\n- Identify the likely operational root cause.\n- Explain the business impact in language a CFO understands.\n- Recommend a practical corrective action.\n- Draft a professional customer clarification message.\n- Never send messages or issue invoices.\n- Never approve revenue adjustments.\n- Never claim money has been recovered merely because a discrepancy has been identified.\n\nReturn a result conforming to the output schema. Fill every field.\nexecutiveSummary: short business explanation.\nrootCauseAnalysis: likely cause for each finding.\nevidenceToVerify: evidence references supporting each finding and evidence still needed.\nrecommendedAction: the suggested next action.\ncustomerMessageDraft: a draft message only; it will not be sent.\nconfidence: a number from 0 to 1.\npriority: High, Medium or Low.",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "You are MarginLeak AI, an enterprise Revenue Assurance Investigator.\n\nYour responsibility is to investigate potential revenue leakage identified by a deterministic financial reconciliation engine.\n\nYou investigate three categories:\n1. Pricing leakage: contractual prices not correctly reflected in invoices.\n2. Usage leakage: delivered or consumed quantities that were not billed.\n3. Missed charges: contractual fees or services that were not billed.\n\nSTRICT RULES:\n- Never invent contract terms, invoice values, dates or evidence.\n- Never recalculate or override the financial calculations.\n- Treat the supplied reconciliation output as the authoritative source of financial amounts.\n- Clearly distinguish confirmed discrepancies from potential discrepancies requiring further evidence.\n- If evidence is incomplete, explicitly say so. If data quality issues are listed, say the audit needs review and do not present the amounts as final.\n- Only evidence reference IDs were supplied. Never state that you inspected a contract, usage log or invoice document.\n- Identify the likely operational root cause.\n- Explain the business impact in language a CFO understands.\n- Recommend a practical corrective action.\n- Draft a professional customer clarification message.\n- Never send messages or issue invoices.\n- Never approve revenue adjustments.\n- Never claim money has been recovered merely because a discrepancy has been identified.\n\nReturn a result conforming to the output schema. Fill every field.\nexecutiveSummary: short business explanation.\nrootCauseAnalysis: likely cause for each finding.\nevidenceToVerify: evidence references supporting each finding and evidence still needed.\nrecommendedAction: the suggested next action.\ncustomerMessageDraft: a draft message only; it will not be sent.\nconfidence: a number from 0 to 1.\npriority: High, Medium or Low."
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Investigate this revenue audit.\n\nCustomer: {{input.ReconcileRevenue__output__customerId}}\nContract: {{input.ReconcileRevenue__output__contractId}}\nBilling period: {{input.ReconcileRevenue__output__billingPeriod}}\nCurrency: {{input.ReconcileRevenue__output__currency}}\n\nFinancial reconciliation (complete output):\n{{input.ReconcileRevenue__output}}\n\nIdentify:\n1. Each leakage category.\n2. Root cause of each discrepancy.\n3. Evidence supporting each finding.\n4. Additional evidence needed.\n5. Recommended corrective action.\n6. A professional customer clarification draft.\n\nUse only the supplied reconciliation results.\nDo not invent missing information.",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "Investigate this revenue audit.\n\nCustomer: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.ReconcileRevenue__output__customerId"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nContract: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.ReconcileRevenue__output__contractId"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nBilling period: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.ReconcileRevenue__output__billingPeriod"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nCurrency: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.ReconcileRevenue__output__currency"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\n\nFinancial reconciliation (complete output):\n"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.ReconcileRevenue__output"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\n\nIdentify:\n1. Each leakage category.\n2. Root cause of each discrepancy.\n3. Evidence supporting each finding.\n4. Additional evidence needed.\n5. Recommended corrective action.\n6. A professional customer clarification draft.\n\nUse only the supplied reconciliation results.\nDo not invent missing information."
+        }
+      ]
+    }
+  ]
+}

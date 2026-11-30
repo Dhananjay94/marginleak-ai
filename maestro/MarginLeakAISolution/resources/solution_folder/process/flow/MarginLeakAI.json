@@ -1,0 +1,38 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "MarginLeakAI",
+    "kind": "process",
+    "type": "flow",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "ad1c2fbc-8bf9-44fd-a26f-071c24ec4d67",
+    "dependencies": [
+      {
+        "kind": "package",
+        "name": "MarginLeakAI"
+      }
+    ],
+    "runtimeDependencies": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "type": "Flow",
+      "name": "MarginLeakAI",
+      "package": {
+        "key": "c86f559d-57c0-4320-9879-b19e1717f2d7"
+      },
+      "inputArguments": "{}",
+      "targetFrameworkValue": "Portable",
+      "retentionAction": "Delete",
+      "retentionPeriod": 30,
+      "staleRetentionAction": "Delete",
+      "staleRetentionPeriod": 180
+    },
+    "locks": [],
+    "key": "b99a0762-21df-4e5e-8535-c349481d1e2d",
+    "files": []
+  }
+}

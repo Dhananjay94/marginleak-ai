@@ -1,0 +1,12 @@
+{
+  "DocVersion": "1.0.0",
+  "StudioMinVersion": "2025.10.0",
+  "SolutionId": "a7c7bc7f-5fc2-4e69-aeb8-1760c1f4cecb",
+  "Projects": [
+    {
+      "Type": "Flow",
+      "ProjectRelativePath": "MarginLeakAI/project.uiproj",
+      "Id": "ad1c2fbc-8bf9-44fd-a26f-071c24ec4d67"
+    }
+  ]
+}

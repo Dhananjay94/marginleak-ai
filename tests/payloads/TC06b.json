@@ -1,0 +1,85 @@
+{
+  "auditId": "AUD-2026-11001",
+  "customerId": "CUST-001",
+  "billingPeriod": "2026-11",
+  "periodStart": "2026-11-01",
+  "periodEnd": "2026-11-30",
+  "currency": "INR",
+  "contract": {
+    "contractId": "CTR-2026-041",
+    "customerId": "CUST-001",
+    "pricingRules": [
+      {
+        "itemCode": "API_CALL",
+        "unitPrice": 100,
+        "effectiveFrom": "2026-11-01",
+        "effectiveTo": "2026-11-30"
+      },
+      {
+        "itemCode": "CLOUD_STORAGE",
+        "unitPrice": 50,
+        "effectiveFrom": "2026-11-01",
+        "effectiveTo": "2026-11-30"
+      },
+      {
+        "itemCode": "API_CALL",
+        "unitPrice": 110,
+        "effectiveFrom": "2026-11-01",
+        "effectiveTo": "2026-11-30"
+      }
+    ],
+    "fixedCharges": [
+      {
+        "chargeCode": "ONBOARDING",
+        "description": "Monthly onboarding service fee",
+        "amount": 5000,
+        "duePeriod": "2026-11"
+      }
+    ]
+  },
+  "usageRecords": [
+    {
+      "itemCode": "API_CALL",
+      "quantity": 100,
+      "billingPeriod": "2026-11",
+      "sourceRef": "USG-001"
+    },
+    {
+      "itemCode": "CLOUD_STORAGE",
+      "quantity": 200,
+      "billingPeriod": "2026-11",
+      "sourceRef": "USG-002"
+    }
+  ],
+  "invoices": [
+    {
+      "invoiceNumber": "INV-9001",
+      "billingPeriod": "2026-11",
+      "status": "issued",
+      "lines": [
+        {
+          "itemCode": "API_CALL",
+          "quantity": 100,
+          "unitPrice": 90,
+          "amount": 9000
+        },
+        {
+          "itemCode": "CLOUD_STORAGE",
+          "quantity": 150,
+          "unitPrice": 50,
+          "amount": 7500
+        }
+      ]
+    }
+  ],
+  "evidenceRefs": {
+    "contract": "CTR-2026-041",
+    "usage": [
+      "USG-001",
+      "USG-002"
+    ],
+    "invoices": [
+      "INV-9001"
+    ]
+  }
+}
